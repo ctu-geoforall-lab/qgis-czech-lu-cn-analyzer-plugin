@@ -78,13 +78,14 @@ class TASK_process_wfs_layer(QgsTask):
 
                 wfsLayer = wfs_downloader.process_wfs_layer(self.layer, self.ymin, self.xmin, self.ymax, self.xmax,
                                                             self.current_extent, zabaged_URL)
-                if wfsLayer.featureCount() == 0:
+                if wfsLayer is None or wfsLayer.featureCount() == 0:
                     continue
                 if self.AreaFlag and self.polygon:
                     clippedLayer = wfs_downloader.ClipByPolygon(wfsLayer)
                     if clippedLayer is None:
-                        QgsMessageLog.logMessage("Invalid input polygon layer!", "CzLandUseCN",
-                                                 level=Qgis.Warning, notifyUser=True)
+                        # no features of this layer within the polygon
+                        QgsMessageLog.logMessage(f"No features of {self.layer} within polygon, skipping.",
+                                                 "CzLandUseCN", level=Qgis.Info, notifyUser=False)
                         continue
                     self.LandUseLayers.append(clippedLayer)
                 else:
